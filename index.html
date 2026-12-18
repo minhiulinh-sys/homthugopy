@@ -468,7 +468,7 @@ btn.addEventListener('click', e => {
   setTimeout(() => s.remove(), 650);
 });
 
-form.addEventListener('submit', e => {
+form.addEventListener('submit', async e => {
   e.preventDefault();
   let ok = true, first = null;
 
@@ -485,7 +485,31 @@ form.addEventListener('submit', e => {
   btn.disabled = true;
   form.classList.add('sending');
   document.getElementById('sendText').textContent = 'Đang gửi…';
-  form.submit(); // gửi trực tiếp, kèm ảnh
+
+  try {
+    const response = await fetch(
+      "https://formsubmit.co/ajax/" + EMAIL_NHAN_GOP_Y,
+      {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: new FormData(form)
+      }
+    );
+    const result = await response.json();
+
+    if (!response.ok || (result.success !== true && result.success !== "true")) {
+      throw new Error(result.message || "Dịch vụ gửi thư không phản hồi.");
+    }
+
+    page.classList.add('show-thanks');
+    document.querySelector('.intro').style.display = 'none';
+    window.scrollTo({top:0});
+  } catch (error) {
+    alert("Không gửi được góp ý: " + error.message + "\nVui lòng thử lại.");
+    btn.disabled = false;
+    form.classList.remove('sending');
+    document.getElementById('sendText').textContent = 'Gửi góp ý';
+  }
 });
 </script>
 </body>
